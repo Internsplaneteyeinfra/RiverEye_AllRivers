@@ -1,0 +1,10 @@
+{
+  "name": "rivereye-allrivers",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RiverEye v1.0 — River Intelligence System landing page (static site, no build step)",
+  "scripts": {
+    "dev": "npx --yes serve@14.2.4 -l 3000 .",
+    "start": "npx --yes serve@14.2.4 -l 3000 ."
+  }
+}

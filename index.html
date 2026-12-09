@@ -181,6 +181,77 @@
       animation: fade .5s .62s ease both;
     }
     .live b { font-weight: 560; color: #b7f0d4; }
+    /* Visitor's live location */
+    .loc {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px 3px 7px;
+      border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+      color: #d8e9f0; font: inherit; font-size: 12.5px; font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      cursor: default;
+      transition: border-color .3s ease, background .3s ease, color .3s ease;
+    }
+    .loc svg { width: 13px; height: 13px; color: #7ee7ff; flex: 0 0 auto; }
+    .loc.is-live svg { animation: locPulse 2.4s ease-in-out infinite; }
+    .loc.is-off { cursor: pointer; color: #9eb4c2; }
+    .loc.is-off:hover { border-color: rgba(126,231,255,0.6); color: #fff; background: rgba(126,231,255,0.08); }
+    .loc.is-wait { color: #9eb4c2; }
+    .loc .lbl { color: var(--muted); font-size: 11px; }
+    @keyframes locPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+    /* ---------- Intro video (landing) ---------- */
+    .intro {
+      position: fixed; inset: 0; z-index: 4000;
+      background: #000;
+      display: grid; place-items: center;
+      overflow: hidden;
+      transition: opacity .8s ease, visibility 0s linear .8s;
+    }
+    .intro.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .intro video {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover;
+      background: #000 center / cover no-repeat;
+    }
+    .intro.is-done video { transform: scale(1.04); transition: transform .8s ease; }
+    .intro-ui {
+      position: absolute; right: 20px; bottom: 22px; z-index: 2;
+      display: flex; gap: 8px;
+      animation: fade .6s .6s ease both;
+    }
+    .intro-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(6, 16, 26, 0.55);
+      backdrop-filter: blur(8px);
+      color: #fff; font: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      transition: background .25s ease, border-color .25s ease, transform .2s ease;
+    }
+    .intro-btn:hover { background: rgba(6, 16, 26, 0.8); border-color: #7ee7ff; }
+    .intro-btn:active { transform: scale(.97); }
+    .intro-btn svg { width: 15px; height: 15px; }
+    .intro-play {
+      position: relative; z-index: 2;
+      display: none;
+      padding: 14px 26px; font-size: 15px;
+    }
+    .intro.needs-tap .intro-play { display: inline-flex; }
+    .intro-bar {
+      position: absolute; left: 0; bottom: 0; z-index: 2;
+      height: 3px; width: 100%;
+      background: linear-gradient(90deg, #2ee6c7, #3aa0ff, #b06bff);
+      transform: scaleX(0); transform-origin: left;
+    }
+    /* Hold every page entrance animation until the intro has finished */
+    html.is-intro body > :not(.intro),
+    html.is-intro body > :not(.intro) *,
+    html.is-intro body > :not(.intro) *::before,
+    html.is-intro body > :not(.intro) *::after,
+    html.is-intro body::after { animation-play-state: paused !important; }
     .pip {
       width: 8px; height: 8px; border-radius: 50%;
       background: #3dde8a;
@@ -674,7 +745,8 @@
       .hero { left: 14px; top: 10px; width: calc(100% - 28px); }
       .shade { background: linear-gradient(180deg, rgba(5,14,22,0.2), rgba(5,14,22,0.78) 70%); }
       .callouts, .links { display: none; }
-      #coord { display: none; }
+      .loc .lbl { display: none; }
+      .intro-ui { right: 12px; bottom: 14px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -683,6 +755,28 @@
   </style>
 </head>
 <body>
+  <script>
+    // Decide before first paint whether the intro plays, so the page never flashes underneath it.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("is-intro");
+  </script>
+  <div class="intro" id="intro" role="dialog" aria-label="RiverEye introduction video">
+    <video id="intro-video" muted playsinline preload="auto" poster="media/rivereye-intro-poster.webp">
+      <source src="media/rivereye-intro.mp4" type="video/mp4">
+    </video>
+    <button type="button" class="intro-btn intro-play" id="intro-play">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Play intro
+    </button>
+    <div class="intro-ui">
+      <button type="button" class="intro-btn" id="intro-sound" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path id="intro-sound-wave" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Sound off</span>
+      </button>
+      <button type="button" class="intro-btn" id="intro-skip">Skip intro
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="intro-bar" id="intro-bar"></div>
+  </div>
   <header class="top">
     <a class="brand" href="#top" aria-label="RiverEye home">
       <img src="logo.webp" alt="RiverEye">
@@ -707,7 +801,11 @@
       <a href="#about" data-nav="about">About</a>
       <span class="nav-ink" aria-hidden="true"></span>
     </nav>
-    <p class="live"><span class="pip" aria-hidden="true"></span> <b>Live System</b> <span id="coord">18.570°N, 73.830°E</span></p>
+    <p class="live"><span class="pip" aria-hidden="true"></span> <b>Live System</b>
+      <button type="button" class="loc is-wait" id="coord" title="Your live location">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9.5" r="2.4" fill="currentColor"/></svg>
+        <span class="lbl">You</span> <span id="coord-text">Locating…</span>
+      </button></p>
   </header>
 
   <section class="stage" id="top" aria-label="India satellite map">
@@ -945,17 +1043,54 @@
     }
     frameIndia(false);
 
-    // Live coordinate readout
-    const coord = document.getElementById("coord");
-    function paintCoord() {
-      const size = map.getSize();
-      const sample = map.containerPointToLatLng([size.x * 0.72, size.y * 0.4]);
-      const ns = sample.lat >= 0 ? "N" : "S";
-      const ew = sample.lng >= 0 ? "E" : "W";
-      coord.textContent = Math.abs(sample.lat).toFixed(3) + "°" + ns + ", " + Math.abs(sample.lng).toFixed(3) + "°" + ew;
+    // Things that must wait for the intro video to finish (or run at once when there is no intro)
+    const pageStartQueue = [];
+    let pageStarted = !document.documentElement.classList.contains("is-intro");
+    function onPageStart(fn) { if (pageStarted) fn(); else pageStartQueue.push(fn); }
+    function startPage() {
+      if (pageStarted) return;
+      pageStarted = true;
+      document.documentElement.classList.remove("is-intro");
+      pageStartQueue.splice(0).forEach(function (fn) { fn(); });
     }
-    map.on("move", paintCoord);
-    paintCoord();
+
+    // Visitor's live location (browser geolocation; needs HTTPS or localhost and the visitor's permission)
+    const coord = document.getElementById("coord");
+    const coordText = document.getElementById("coord-text");
+    let geoWatch = null;
+    function fmtLatLng(lat, lng) {
+      return Math.abs(lat).toFixed(4) + "°" + (lat >= 0 ? "N" : "S") + ", " + Math.abs(lng).toFixed(4) + "°" + (lng >= 0 ? "E" : "W");
+    }
+    function setLoc(state, text, title) {
+      coord.classList.remove("is-wait", "is-live", "is-off");
+      coord.classList.add(state);
+      coordText.textContent = text;
+      coord.title = title;
+    }
+    function startLocation() {
+      if (!("geolocation" in navigator) || !window.isSecureContext) {
+        setLoc("is-off", "Location unavailable", "Live location needs a secure (https) connection and a browser that supports it.");
+        return;
+      }
+      if (geoWatch !== null) navigator.geolocation.clearWatch(geoWatch);
+      setLoc("is-wait", "Locating…", "Waiting for your location");
+      geoWatch = navigator.geolocation.watchPosition(function (pos) {
+        const c = pos.coords;
+        setLoc("is-live", fmtLatLng(c.latitude, c.longitude),
+          "Your live location · accuracy ±" + Math.round(c.accuracy) + " m · updated " + new Date(pos.timestamp).toLocaleTimeString());
+      }, function (err) {
+        if (err.code === err.PERMISSION_DENIED) {
+          navigator.geolocation.clearWatch(geoWatch);
+          geoWatch = null;
+          setLoc("is-off", "Enable location", "Location permission is blocked. Allow it from the lock icon in the address bar, then click here.");
+        } else if (!coord.classList.contains("is-live")) {
+          setLoc("is-off", "Location unavailable", "Could not get your location (" + err.message + "). Click to try again.");
+        }
+      }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
+    }
+    coord.addEventListener("click", function () { if (coord.classList.contains("is-off")) startLocation(); });
+    // Ask after the intro so the browser's permission prompt never covers the video.
+    onPageStart(startLocation);
 
     // Pointer parallax on the map shade (CSS `translate`, composed with the continuous drift animation)
     if (!reduce) {
@@ -972,7 +1107,7 @@
     if (!reduce) {
       const count = document.getElementById("river-count");
       count.textContent = "00";
-      setTimeout(function () {
+      onPageStart(function () { setTimeout(function () {
         let n = 0;
         const timer = setInterval(function () {
           n += 1;
@@ -982,7 +1117,7 @@
           count.classList.add("tick");
           if (n >= 3) clearInterval(timer);
         }, 170);
-      }, TIMELINE.stats * 1000 + 150);
+      }, TIMELINE.stats * 1000 + 150); });
     }
 
     // Labels and connector lines: positions updated in place so their animations never restart
@@ -1146,7 +1281,7 @@
     nav.addEventListener("mouseleave", function () { moveInk(activeNav); });
     nav.addEventListener("focusout", function (event) { if (!nav.contains(event.relatedTarget)) moveInk(activeNav); });
     function placeInk() { moveInk(activeNav); ink.classList.add("is-ready"); }
-    setTimeout(placeInk, reduce ? 0 : 700);
+    onPageStart(function () { setTimeout(placeInk, reduce ? 0 : 700); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { moveInk(activeNav); });
 
     document.querySelector('[data-nav="overview"]').addEventListener("click", function () {
@@ -1185,6 +1320,7 @@
     });
     document.addEventListener("keydown", function (event) {
       if (event.key !== "Escape") return;
+      if (!pageStarted) return; // the intro handles its own keys
       const anyOpen = menus.some(function (menu) { return menu.classList.contains("is-open"); });
       if (anyOpen) closeMenus();
       else if (selected) resetView();
@@ -1223,6 +1359,74 @@
         moveInk(activeNav);
       });
     });
+
+    // ---------- Intro video: plays first, then hands over to the dashboard ----------
+    (function () {
+      const intro = document.getElementById("intro");
+      if (pageStarted) { intro.remove(); return; }   // reduced motion: go straight to the page
+
+      const video = document.getElementById("intro-video");
+      const bar = document.getElementById("intro-bar");
+      const skip = document.getElementById("intro-skip");
+      const sound = document.getElementById("intro-sound");
+      const playBtn = document.getElementById("intro-play");
+      const behind = document.querySelectorAll("body > header, body > section, body > main, body > footer");
+      let frame = 0;
+      let done = false;
+      behind.forEach(function (el) { el.inert = true; });
+
+      function paintBar() {
+        if (video.duration) bar.style.transform = "scaleX(" + Math.min(1, video.currentTime / video.duration) + ")";
+        if (!video.paused && !video.ended) frame = requestAnimationFrame(paintBar);
+      }
+      function finish() {
+        if (done) return;
+        done = true;
+        cancelAnimationFrame(frame);
+        clearTimeout(stallTimer);
+        document.removeEventListener("keydown", onKey, true);
+        behind.forEach(function (el) { el.inert = false; });
+        intro.classList.add("is-done");
+        startPage();
+        map.invalidateSize();
+        layoutCallouts();
+        setTimeout(function () { video.pause(); video.removeAttribute("src"); intro.remove(); }, 850);
+      }
+      function play() {
+        const attempt = video.play();
+        if (attempt && attempt.catch) {
+          attempt.then(function () { intro.classList.remove("needs-tap"); })
+            .catch(function () { intro.classList.add("needs-tap"); });
+        }
+      }
+      function onKey(event) {
+        if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          event.stopPropagation();
+          finish();
+        }
+      }
+
+      video.addEventListener("playing", function () { clearTimeout(stallTimer); cancelAnimationFrame(frame); paintBar(); });
+      video.addEventListener("ended", function () { bar.style.transform = "scaleX(1)"; setTimeout(finish, 350); });
+      video.addEventListener("error", finish);
+      video.querySelector("source").addEventListener("error", finish);
+      skip.addEventListener("click", finish);
+      playBtn.addEventListener("click", play);
+      sound.addEventListener("click", function () {
+        video.muted = !video.muted;
+        sound.setAttribute("aria-pressed", String(!video.muted));
+        sound.querySelector("span").textContent = video.muted ? "Sound off" : "Sound on";
+        sound.querySelector("#intro-sound-wave").setAttribute("d", video.muted
+          ? "M16 9l5 6M21 9l-5 6"
+          : "M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12");
+        if (video.paused && !video.ended) play();
+      });
+      document.addEventListener("keydown", onKey, true);
+      // Never leave visitors on a black screen: if the video has not started within 8 s, open the dashboard.
+      const stallTimer = setTimeout(function () { if (!intro.classList.contains("needs-tap")) finish(); }, 8000);
+      play();
+    })();
   </script>
 </body>
 </html>

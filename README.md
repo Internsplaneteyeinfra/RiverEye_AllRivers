@@ -53,6 +53,12 @@ Each river has its own accent colour, used for its marker, label, card border an
 
 ## Features
 
+### Intro video (landing)
+The site opens with a 10-second full-screen RiverEye brand film (`media/rivereye-intro.mp4`). It starts muted, because browsers block autoplay with sound, and offers **Sound on/off** and **Skip intro** buttons. **Enter**, **Space** or **Esc** also skips. When the film ends the dashboard fades in and its entrance animation starts. If the video can't play (blocked autoplay, slow network, missing file), visitors get a **Play intro** button or go straight to the dashboard after 8 seconds. Visitors with reduced motion turned on skip the intro.
+
+### Visitor's live location
+Next to **Live System** in the header, the visitor's own latitude and longitude are shown and updated as they move. Hover over it to see the accuracy and the last update time. The browser asks for permission the first time, after the intro has finished. If permission is blocked, the header shows **Enable location** instead, and clicking it tries again. Location needs **https** or **localhost**, so Vercel works but opening `index.html` directly as a file does not.
+
 ### Cinematic entrance (about 2.4 s)
 1. The dark navy background fades in.
 2. The logo scales in, then the navigation items enter one by one.
@@ -148,7 +154,7 @@ An internet connection is needed for the satellite tiles (Esri), Leaflet (unpkg)
 Upload the folder to any static host, such as Vercel, Netlify, GitHub Pages, S3 or nginx. Only these files are needed:
 
 ```
-index.html  logo.webp  favicon.webp  images/
+index.html  logo.webp  favicon.webp  images/  media/
 ```
 
 ---
@@ -160,6 +166,9 @@ RiverEye_All/
 ├── index.html          # The whole app: markup, styles and script
 ├── logo.webp           # RiverEye logo (header and footer)
 ├── favicon.webp        # Browser tab icon
+├── media/
+│   ├── rivereye-intro.mp4         # Landing intro video (10 s, H.264 + AAC)
+│   └── rivereye-intro-poster.webp # First frame, shown while the video loads
 ├── images/
 │   ├── mula.webp       # Mula–Mutha photograph
 │   ├── mandovi.webp    # Mandovi photograph
